@@ -23,7 +23,13 @@ _engine: AsyncEngine | None = None
 def get_engine() -> AsyncEngine:
     global _engine
     if _engine is None:
-        _engine = create_async_engine(get_settings().database_url, pool_pre_ping=True)
+        url = get_settings().database_url.strip()
+        if not url:
+            raise RuntimeError(
+                "DATABASE_URL이 비어 있다. api/.env에 DB 주소를 넣거나, 로컬 데모라면 "
+                "`uv run python scripts/demo_setup.py`를 먼저 실행한다."
+            )
+        _engine = create_async_engine(url, pool_pre_ping=True)
     return _engine
 
 
