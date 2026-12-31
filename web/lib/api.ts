@@ -15,11 +15,13 @@ export class ApiError extends Error {
 
 /** FastAPI 호출 래퍼. Supabase access token을 Bearer로 붙이고, 오류 형식을 ApiError로 바꾼다. */
 export async function api<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
-  const {
-    data: { session },
-  } = await supabaseBrowser().auth.getSession();
   const headers = new Headers(init.headers);
-  if (session) headers.set("Authorization", `Bearer ${session.access_token}`);
+  if (!env.demoMode) {
+    const {
+      data: { session },
+    } = await supabaseBrowser().auth.getSession();
+    if (session) headers.set("Authorization", `Bearer ${session.access_token}`);
+  }
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
 
   const res = await fetch(`${env.apiBaseUrl}${path}`, { ...init, headers });

@@ -16,7 +16,7 @@ const PROTECTED = [
 // 요청마다 Supabase 세션 쿠키를 갱신하고, 로그인이 필요한 화면은 /login으로 보낸다.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!env.supabaseUrl || !env.supabaseAnonKey) return response;
+  if (env.demoMode || !env.supabaseUrl || !env.supabaseAnonKey) return response;
 
   const supabase = createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
     cookies: {

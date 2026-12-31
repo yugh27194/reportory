@@ -1,5 +1,6 @@
 """FastAPI 앱. 실행: `uvicorn app.main:app`."""
 
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -37,6 +38,11 @@ async def lifespan(_: FastAPI):
 
 
 def create_app() -> FastAPI:
+    # AUTH_MODE=demo가 원격 DB와 함께 켜져 있으면 여기서 멈춘다.
+    if get_settings().demo_auth:
+        logging.getLogger("reportory").warning(
+            "로컬 데모 모드: 로그인 없이 데모 사용자로 동작한다."
+        )
     app = FastAPI(title="re:portory API", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,

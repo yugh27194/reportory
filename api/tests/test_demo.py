@@ -59,3 +59,34 @@ async def test_demo_mode_end_to_end(make_user, demo_mode, pg):
     assert all(p["confidence"] == pytest.approx(0.6) for p in proposals)
     row = await pg.fetchrow("select provider, model from llm_calls where user_id = $1", user.id)
     assert (row["provider"], row["model"]) == ("demo", "rule-based-demo")
+
+
+def test_demo_auth_only_with_local_db():
+    import pytest
+
+    from app.config import Settings
+
+    assert Settings(auth_mode="supabase").demo_auth is False
+    assert Settings(auth_mode="demo", database_url="postgresql+asyncpg://localhost/x").demo_auth
+    with pytest.raises(RuntimeError):
+        _ = Settings(
+            auth_mode="demo", database_url="postgresql+asyncpg://u:p@db.example.com:5432/postgres"
+        ).demo_auth
+
+
+def test_demo_handlers_cover_every_llm_purpose():
+    from app.llm.demo import HANDLERS
+
+    for purpose in (
+        "extract_entry",
+        "answer_followup",
+        "process_evidence",
+        "import_resume",
+        "import_github",
+        "period_summary",
+        "rewrite_document",
+        "normalize_opportunity",
+        "reco_reason",
+        "activity_summary",
+    ):
+        assert purpose in HANDLERS, purpose

@@ -26,6 +26,7 @@ import { OliveTree } from "@/components/OliveTree";
 import { TourProvider } from "@/components/Tour";
 import { Brand } from "@/components/ui";
 import { api, post } from "@/lib/api";
+import { env } from "@/lib/env";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Growth, Notification, Profile, Stats } from "@/lib/types";
 
@@ -297,8 +298,8 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const { data } = useMe();
   const p = data?.profile;
   async function logout() {
-    await supabaseBrowser().auth.signOut();
-    router.replace("/login");
+    if (!env.demoMode) await supabaseBrowser().auth.signOut();
+    router.replace(env.demoMode ? "/" : "/login");
   }
   return (
     <div className="flex h-full flex-col gap-6 p-4">

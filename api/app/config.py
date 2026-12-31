@@ -1,6 +1,7 @@
 """환경 변수 설정(인계서 17장)."""
 
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,6 +36,10 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str = ""
     supabase_jwks_url: str = ""
     jwt_audience: str = "authenticated"
+
+    # supabase(기본): Supabase 토큰을 검증한다. demo: 로그인 없이 모든 요청을 데모 사용자로 처리한다.
+    # demo는 DATABASE_URL이 이 컴퓨터(localhost)의 DB일 때만 켜진다(로컬에서 화면을 둘러보는 용도).
+    auth_mode: str = "supabase"
 
     llm_provider: str = "anthropic"  # anthropic | demo(키 없이 규칙 기반) | mock(테스트)
     anthropic_api_key: str = ""
@@ -91,6 +96,15 @@ class Settings(BaseSettings):
 
     worker_poll_seconds: float = Field(default=2.0, gt=0)
     stuck_job_minutes: int = 15
+
+    @property
+    def demo_auth(self) -> bool:
+        if self.auth_mode != "demo":
+            return False
+        host = urlsplit(self.database_url).hostname or "localhost"
+        if host not in ("localhost", "127.0.0.1", "::1"):
+            raise RuntimeError("AUTH_MODE=demo는 이 컴퓨터의 DB(localhost)에서만 쓸 수 있다.")
+        return True
 
     @property
     def origins(self) -> list[str]:

@@ -120,7 +120,7 @@ export default function SettingsPage() {
   const deleteAccount = useMutation({
     mutationFn: () => del("/account", { confirm: confirmText }),
     onSuccess: async () => {
-      await supabaseBrowser().auth.signOut();
+      if (!env.demoMode) await supabaseBrowser().auth.signOut();
       router.replace("/");
     },
   });

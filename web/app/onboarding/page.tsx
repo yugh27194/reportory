@@ -282,6 +282,7 @@ function StepConnect({ next }: { next: () => void }) {
   const refresh = () => qc.invalidateQueries({ queryKey: ["imports"] });
   const github = useMutation({
     mutationFn: async () => {
+      if (env.demoMode) throw new Error("로컬 데모에서는 GitHub 가져오기를 쓸 수 없다. 이력서 파일 가져오기는 쓸 수 있다.");
       const {
         data: { session },
       } = await supabaseBrowser().auth.getSession();

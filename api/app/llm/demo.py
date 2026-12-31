@@ -271,3 +271,55 @@ def activity_summary(variables: dict[str, Any]) -> dict[str, Any]:
 
 
 HANDLERS["activity_summary"] = activity_summary
+
+
+def period_summary(variables: dict[str, Any]) -> dict[str, Any]:
+    """규칙 기반 기간 요약: 일기 한 줄 요약을 날짜순 목록으로 잇고 승인 항목 수를 덧붙인다."""
+    lines = [
+        f"- {e['date'][5:].replace('-', '/')} {e['summary']}"
+        for e in variables.get("ENTRIES") or []
+    ][:8]
+    changes = variables.get("CHANGES") or []
+    if changes:
+        lines.append(f"- 이 기간에 경험 {len(changes)}개를 담았다.")
+    return {
+        "summary_md": "\n".join(lines) or "이 기간의 기록이 짧다.",
+        "highlights": [{"item_id": c["id"], "text": c["title"]} for c in changes[:3]],
+    }
+
+
+def rewrite_document(variables: dict[str, Any]) -> dict[str, Any]:
+    """규칙 기반 문서 문장: 항목 요약을 문장 단위로 나눠 그대로 쓴다(새 사실을 더하지 않는다)."""
+    sections = []
+    for item in variables.get("ITEMS") or []:
+        text = item.get("summary") or item.get("title") or ""
+        lines = [s for s in sentences(text)][:4] or [item.get("title", "")]
+        sections.append(
+            {
+                "item_id": item["id"],
+                "heading": None,
+                "lines": [{"text": s, "item_id": item["id"]} for s in lines if s],
+            }
+        )
+    return {"summary": None, "sections": sections}
+
+
+def import_github(variables: dict[str, Any]) -> dict[str, Any]:
+    readme = str(variables.get("README") or "")
+    quote = next(
+        (ln.strip("# ").strip() for ln in readme.splitlines() if len(ln.strip("# ").strip()) > 10),
+        "",
+    )
+    desc = str(variables.get("DESCRIPTION") or "").strip()
+    name = variables.get("REPO_NAME", "저장소")
+    return {
+        "summary": f"{name} 저장소를 만들었다." if not desc else f"{name}: {desc}",
+        "skills": list((variables.get("LANGUAGES") or {}).keys())[:5],
+        "quote": quote or name,
+        "confidence": 0.6,
+    }
+
+
+HANDLERS["period_summary"] = period_summary
+HANDLERS["rewrite_document"] = rewrite_document
+HANDLERS["import_github"] = import_github

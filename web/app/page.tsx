@@ -86,6 +86,8 @@ export default async function Landing() {
     } = await supabase.auth.getUser();
     if (user) redirect("/dashboard");
   }
+  // 로컬 데모에서는 로그인 없이 바로 앱으로 들어간다.
+  const start = env.demoMode ? "/dashboard" : "/login";
   return (
     <div className="min-h-screen bg-paper">
       <section className="relative overflow-hidden bg-ink text-white">
@@ -93,7 +95,7 @@ export default async function Landing() {
         <div className="pointer-events-none absolute -bottom-48 left-1/3 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
         <header className="relative mx-auto flex max-w-6xl items-center px-6 py-6">
           <Brand dark className="text-xl" />
-          <Link href="/login" className="ml-auto text-sm text-white/70 hover:text-white">
+          <Link href={start} className="ml-auto text-sm text-white/70 hover:text-white">
             로그인
           </Link>
         </header>
@@ -112,7 +114,7 @@ export default async function Landing() {
               인턴을 추천받고, 지원할 곳에 맞춘 이력서까지 바로 만든다.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link href="/login" className="btn btn-accent px-5 py-2.5 text-base">
+              <Link href={start} className="btn btn-accent px-5 py-2.5 text-base">
                 무료로 시작하기 <ArrowRight size={18} />
               </Link>
               <span className="text-sm text-white/50">1분이면 첫 기록을 남길 수 있다</span>
@@ -296,7 +298,7 @@ export default async function Landing() {
               <h2 className="text-2xl font-bold sm:text-3xl">오늘의 기록부터 시작해 보세요</h2>
               <p className="mt-2 text-white/60">화분 하나에서 시작한다. 경험이 쌓이면 나무가 된다.</p>
             </div>
-            <Link href="/login" className="btn btn-accent px-5 py-2.5 text-base">
+            <Link href={start} className="btn btn-accent px-5 py-2.5 text-base">
               <Compass size={18} /> 무료로 시작하기
             </Link>
           </div>

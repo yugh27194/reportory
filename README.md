@@ -79,6 +79,26 @@ http://localhost:3000 에서 로그인한다.
 
 Anthropic 키가 아직 없으면 `api/.env`에 `LLM_PROVIDER=demo`를 넣는다. 외부 API 없이 규칙으로 후보를 만드는 데모 분석이라 품질은 낮지만, 전체 흐름(일기 → 검토 → 포트폴리오)을 확인할 수 있다. `OPENAI_API_KEY`가 비어 있으면 임베딩 없이 동작한다. 로컬 Supabase가 보낸 로그인 메일은 http://localhost:54324 (Inbucket)에서 확인한다.
 
+## 로컬 데모(키 없이 둘러보기)
+
+Supabase 프로젝트와 AI 키 없이, 이 컴퓨터의 Postgres와 예시 데이터로 모든 화면을 둘러보는 모드다. 로그인 없이 데모 사용자로 들어가고, 분석은 규칙 기반 데모 처리(`LLM_PROVIDER=demo`)가 맡는다. 데모 로그인(`AUTH_MODE=demo`)은 DB가 이 컴퓨터(localhost)일 때만 켜진다.
+
+맥:
+
+```bash
+brew install postgresql@17 pgvector && brew services start postgresql@17
+```
+
+```bash
+cd api && uv sync && uv run python scripts/demo_setup.py
+```
+
+```bash
+cd web && pnpm install
+```
+
+`demo_setup.py`가 데모 DB(`reportory_demo`)와 예시 데이터를 만들고, `api/.env`·`web/.env.local`이 비어 있으면 데모 설정으로 채운다(실제 값이 든 파일은 건드리지 않는다). 그다음 API(`uv run uvicorn app.main:app --reload --port 8000`), 워커(`uv run python -m app.worker`), 웹(`pnpm dev`)을 켜고 http://localhost:3000 에 들어간다. 처음부터 다시 하려면 `--reset`을 붙인다.
+
 ## 정기 실행(Supabase Cron)
 
 Supabase Cron이 `POST /api/v1/internal/cron/{task}`를 `X-Cron-Secret` 헤더와 함께 부른다. 시각은 KST, cron 식은 UTC다.

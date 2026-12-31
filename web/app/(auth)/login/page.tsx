@@ -5,6 +5,7 @@ import { GithubMark } from "@/components/icons";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Brand } from "@/components/ui";
+import Link from "next/link";
 import { env } from "@/lib/env";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -60,7 +61,16 @@ function LoginForm() {
             <h1 className="mt-6 text-2xl font-bold lg:mt-0">로그인</h1>
             <p className="mt-1 text-sm text-muted">처음이면 로그인과 함께 계정이 만들어진다.</p>
           </div>
-          <button className="btn btn-primary w-full py-2.5" onClick={github}>
+          {env.demoMode && (
+            <div className="rounded-xl border border-accent/50 bg-mint/70 p-4 text-sm">
+              <p className="font-semibold text-deep">로컬 데모 모드다</p>
+              <p className="mt-1 text-muted">로그인 없이 예시 데이터로 모든 화면을 둘러볼 수 있다.</p>
+              <Link href="/dashboard" className="btn btn-primary mt-3 w-full">
+                데모로 둘러보기
+              </Link>
+            </div>
+          )}
+          <button className="btn btn-primary w-full py-2.5" onClick={github} disabled={env.demoMode}>
             <GithubMark size={18} /> GitHub로 계속하기
           </button>
           <div className="flex items-center gap-3 text-xs text-muted">
