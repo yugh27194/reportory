@@ -430,8 +430,15 @@ async def main() -> None:
     try:
         try:
             await migrate(conn)
-        except asyncpg.UndefinedFileError as exc:
-            sys.exit(f"pgvector가 없다({exc}). 맥이라면: brew install pgvector 후 다시 실행한다.")
+        except (asyncpg.UndefinedFileError, asyncpg.FeatureNotSupportedError) as exc:
+            sys.exit(
+                f"켜져 있는 Postgres에서 pgvector를 찾지 못했다({exc}).\n"
+                "Homebrew의 pgvector는 특정 Postgres 버전용으로 설치된다. 어느 버전용인지 확인한다:\n"
+                "  ls $(brew --prefix)/share/postgresql*/extension/vector.control\n"
+                "나온 버전(예: postgresql@18)으로 Postgres를 바꿔 켠 뒤 다시 실행한다:\n"
+                "  brew services stop postgresql@17 && brew install postgresql@18 "
+                "&& brew services start postgresql@18"
+            )
         await seed(conn)
     finally:
         await conn.close()
